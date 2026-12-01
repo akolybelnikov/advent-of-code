@@ -22,7 +22,7 @@ func TestSolution(t *testing.T) {
 	})
 
 	t.Run("part 2", func(t *testing.T) {
-		t.Skip("personal Part Two answer has not been recorded")
+		assert.Equal(t, 138043584, part2(string(input)))
 	})
 }
 
