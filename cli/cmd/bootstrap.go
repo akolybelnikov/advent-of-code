@@ -56,13 +56,11 @@ Downloaded input will be stored in the /inputs directory.`,
 
 		var dayFolder string
 		if language == "go" {
-			cmdPath := filepath.Join(downloadPath, "cmd")
-			err := os.MkdirAll(cmdPath, os.ModePerm)
-			if err != nil {
-				fmt.Printf("Failed to create directory at %s: %v\n", downloadPath, err)
+			dayFolder = filepath.Join(downloadPath, "cmd", fmt.Sprintf("day%02d", day))
+			if err := os.MkdirAll(dayFolder, os.ModePerm); err != nil {
+				fmt.Printf("Failed to create directory at %s: %v\n", dayFolder, err)
 				return
 			}
-			dayFolder = filepath.Join(downloadPath, "cmd", fmt.Sprintf("day%02d", day))
 		} else if language == "elixir" {
 			// For Elixir, create lib and test directories
 			libPath := filepath.Join(downloadPath, "lib")
