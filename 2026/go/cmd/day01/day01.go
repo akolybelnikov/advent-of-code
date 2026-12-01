@@ -26,28 +26,32 @@ func main() {
 	os.Exit(0)
 }
 
-// part one
-func part1(input string) int {
+func frequencies(input string) (map[string]int, []string) {
 	fqs := make(map[string]int)
-    scanner := bufio.NewScanner(strings.NewReader(input))
-    for scanner.Scan() {
-		line := scanner.Text()
-        if line != "" {
-			line = strings.Trim(line, " \n\r\t ")
+	scanner := bufio.NewScanner(strings.NewReader(input))
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line != "" {
 			fqs[line]++
 		}
 	}
+
 	keys := make([]string, 0, len(fqs))
-	for key, _ := range fqs {
+	for key := range fqs {
 		keys = append(keys, key)
 	}
-	sort.Slice(keys, func(i, j int) bool {
-		return fqs[keys[i]] < fqs[keys[j]]
-	})
+
+	return fqs, keys
+}
+
+func multiplyFirstThree(keys []string) int {
+	if len(keys) < 3 {
+		return 0
+	}
 
 	result := 1
-	for i := 0; i < 3; i++ {
-		num, err := strconv.Atoi(keys[i])
+	for _, key := range keys[:3] {
+		num, err := strconv.Atoi(key)
 		if err != nil {
 			fmt.Println(err)
 			return 0
@@ -57,7 +61,20 @@ func part1(input string) int {
 	return result
 }
 
+// part one
+func part1(input string) int {
+	fqs, keys := frequencies(input)
+	sort.Slice(keys, func(i, j int) bool {
+		return fqs[keys[i]] > fqs[keys[j]]
+	})
+	return multiplyFirstThree(keys)
+}
+
 // part two
 func part2(input string) int {
-	return 0
+	fqs, keys := frequencies(input)
+	sort.Slice(keys, func(i, j int) bool {
+		return fqs[keys[i]] < fqs[keys[j]]
+	})
+	return multiplyFirstThree(keys)
 }
