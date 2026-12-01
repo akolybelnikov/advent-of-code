@@ -52,12 +52,15 @@ Supported languages:
 - `elixir` — creates `lib/` and `test/`
 - `rust` — creates `src/bin/dayXX/`
 
+Bootstrap is safe to rerun: existing solution, test and input files are skipped, while missing files are created. Existing inputs are skipped before authentication or downloading. Use `--force` only if you intentionally want to replace existing files; this can destroy your work. `--no-download` still takes precedence for puzzle input. The standalone `download` command retains its previous overwrite behavior.
+
 ## Flags summary
 
 - `--day, -d` — Day number (1–25)
 - `--path, -p` — Project root where files will be created
 - `--lang, -l` — Language (`go`, `elixir`, `rust`)
 - `--templates-path` — Optional override to load templates from a local folder instead of embedded assets
+- `--force` — Explicitly overwrite existing solution, test and input files during bootstrap
 - `--no-download` — Create templates but skip downloading the puzzle input
 - `--year, -y` — Advent of Code year (defaults to the current year)
 

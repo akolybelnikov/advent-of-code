@@ -25,6 +25,7 @@ var downloadPath string
 var language string
 var templatesPath string
 var skipDownload bool
+var forceBootstrap bool
 
 // bootstrapCmd represents the bootstrap command
 var bootstrapCmd = &cobra.Command{
@@ -94,12 +95,23 @@ Downloaded input will be stored in the /inputs directory.`,
 			return
 		}
 
-		fmt.Printf("Package for Day %02d created successfully!\n", day)
+		fmt.Printf("Scaffold for Day %02d ready!\n", day)
 
 		// If user requested to skip downloading inputs, we're done
 		if skipDownload {
 			fmt.Println("Skipping input download as requested (--no-download).")
 			return
+		}
+
+		if !forceBootstrap {
+			inputPath := download.InputPath(downloadPath, day)
+			if _, err := os.Lstat(inputPath); err == nil {
+				fmt.Printf("Skipping existing input: %s\n", inputPath)
+				return
+			} else if !os.IsNotExist(err) {
+				fmt.Printf("Failed to check input: %v\n", err)
+				return
+			}
 		}
 
 		session, err := auth.GetSession()
@@ -124,7 +136,11 @@ Downloaded input will be stored in the /inputs directory.`,
 			return
 		}
 
-		err = download.Input(downloadYear, day, session, downloadPath)
+		err = download.InputWithOverwrite(downloadYear, day, session, downloadPath, forceBootstrap)
+		if errors.Is(err, os.ErrExist) {
+			fmt.Printf("Skipping existing input: %s\n", download.InputPath(downloadPath, day))
+			return
+		}
 		if err != nil {
 			fmt.Printf("Failed to download the input: %v\n", err)
 			os.Exit(1)
@@ -142,6 +158,7 @@ func init() {
 	// allow overriding where templates are loaded from (root of templates folder)
 	bootstrapCmd.Flags().StringVar(&templatesPath, "templates-path", "", "Custom templates root path (overrides embedded templates)")
 	bootstrapCmd.Flags().BoolVar(&skipDownload, "no-download", false, "Skip downloading the puzzle input after bootstrapping templates")
+	bootstrapCmd.Flags().BoolVar(&forceBootstrap, "force", false, "Overwrite existing solution, test and input files")
 	rootCmd.AddCommand(bootstrapCmd)
 }
 
@@ -238,7 +255,23 @@ func copyTemplate(targetPath string) error {
 			}
 		}
 
-		// Write the updated content to the destination file
-		return os.WriteFile(destPath, []byte(updatedContent), os.ModePerm)
+		flags := os.O_WRONLY | os.O_CREATE | os.O_EXCL
+		if forceBootstrap {
+			flags = os.O_WRONLY | os.O_CREATE | os.O_TRUNC
+		}
+		file, err := os.OpenFile(destPath, flags, 0644)
+		if !forceBootstrap && errors.Is(err, os.ErrExist) {
+			fmt.Printf("Skipping existing file: %s\n", destPath)
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		_, writeErr := file.WriteString(updatedContent)
+		closeErr := file.Close()
+		if writeErr != nil {
+			return writeErr
+		}
+		return closeErr
 	})
 }
