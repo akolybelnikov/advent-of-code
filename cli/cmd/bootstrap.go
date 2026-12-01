@@ -5,6 +5,7 @@ Copyright © 2025 Andrei Kolybelnikov <a.kolybelnikov@gmail.com>
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -115,7 +116,11 @@ Downloaded input will be stored in the /inputs directory.`,
 
 		err = auth.ValidateSession(session, downloadYear)
 		if err != nil {
-			fmt.Printf("Invalid session: %v. Please run 'aoc-cli auth' to refresh your session.\n", err)
+			if errors.Is(err, auth.ErrInvalidSession) {
+				fmt.Println("Invalid session. Please run aoc-cli auth to refresh your session.")
+			} else {
+				fmt.Printf("Unable to validate session: %v\n", err)
+			}
 			return
 		}
 

@@ -2,7 +2,7 @@ package auth
 
 import (
 	"fmt"
-	"io"
+	"errors"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -39,28 +39,60 @@ func SaveSession(session string) error {
 	return nil
 }
 
-// ValidateSession verifies the validity of the given session token for the specified year's Advent of Code events.
-// It sends a GET request to the Advent of Code website using the session token and checks the HTTP response status.
-// An error is returned if the session is invalid or if an issue occurs during the request process.
+// ErrInvalidSession indicates that the token is empty or rejected by Advent of Code.
+var ErrInvalidSession = errors.New("invalid or expired session")
+
+// ValidateSession checks a protected puzzle input, not a public page.
 func ValidateSession(session string, year int) error {
-	client := http.Client{Timeout: 10 * time.Second}
-	url := fmt.Sprintf("https://adventofcode.com/%d/about", year)
-	req, err := http.NewRequest("GET", url, nil)
-	if err != nil {
-		return err
+	// Outside December, the current year's puzzles may not exist yet.
+	now := time.Now().UTC().Add(-5 * time.Hour)
+	if year == now.Year() && now.Month() < time.December {
+		year--
 	}
-	req.Header.Add("Cookie", fmt.Sprintf("session=%s", session))
+	client := &http.Client{
+		Timeout: 10 * time.Second,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
+	return validateSession(client, fmt.Sprintf("https://adventofcode.com/%d/day/1/input", year), session)
+}
+
+func validateSession(client *http.Client, url, session string) error {
+	session = strings.TrimSpace(session)
+	if session == "" {
+		return ErrInvalidSession
+	}
+	cookie := &http.Cookie{Name: "session", Value: session}
+	if err := cookie.Valid(); err != nil {
+		return ErrInvalidSession
+	}
+	req, err := http.NewRequest(http.MethodGet, url, nil)
+	if err != nil {
+		return fmt.Errorf("create validation request: %w", err)
+	}
+	req.AddCookie(cookie)
+	req.Header.Set("User-Agent", "aoc-cli/1.0 (+https://github.com/akolybelnikov)")
 	resp, err := client.Do(req)
 	if err != nil {
-		return fmt.Errorf("failed to validate session: %w", err)
+		return fmt.Errorf("session validation request failed: %w", err)
 	}
-	defer func(Body io.ReadCloser) {
-		_ = Body.Close()
-	}(resp.Body)
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("session validation failed: %s", resp.Status)
+	defer resp.Body.Close()
+
+	switch resp.StatusCode {
+	case http.StatusOK:
+		// Reject HTML login pages even if they return HTTP 200.
+		if !strings.HasPrefix(strings.ToLower(resp.Header.Get("Content-Type")), "text/plain") {
+			return fmt.Errorf("unexpected response content type during session validation")
+		}
+		return nil
+	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusForbidden:
+		return fmt.Errorf("%w: HTTP %d", ErrInvalidSession, resp.StatusCode)
+	case http.StatusFound, http.StatusSeeOther, http.StatusTemporaryRedirect, http.StatusPermanentRedirect, http.StatusMovedPermanently:
+		return fmt.Errorf("%w: unexpected redirect (HTTP %d)", ErrInvalidSession, resp.StatusCode)
+	default:
+		return fmt.Errorf("unable to validate session: HTTP %d", resp.StatusCode)
 	}
-	return nil
 }
 
 // getSessionPath constructs the path to the ".aoc-session" file in the user's home directory and returns it or an error.

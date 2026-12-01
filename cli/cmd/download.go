@@ -5,6 +5,7 @@ Copyright © 2025 Andrei Kolybelnikov <a.kolybelnikov@gmail.com>
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"github.com/akolybelnikov/aoc-cli/internal/auth"
 	"github.com/akolybelnikov/aoc-cli/internal/download"
@@ -54,7 +55,12 @@ Example: aoc download --day 1 --year 2025 --path "/path/to/project"
 
 		err = auth.ValidateSession(session, downloadYear)
 		if err != nil {
-			fmt.Println("Invalid session. Please run auth to update your session.")
+			if errors.Is(err, auth.ErrInvalidSession) {
+				fmt.Println("Invalid session. Please run auth to update your session.")
+			} else {
+				fmt.Printf("Unable to validate session: %v\n", err)
+			}
+			return
 		}
 
 		err = download.Input(downloadYear, day, session, downloadPath)
