@@ -9,10 +9,26 @@ import (
 	"strings"
 )
 
+func InputPath(path string, day int) string {
+	return filepath.Join(path, "inputs", fmt.Sprintf("day%02d.txt", day))
+}
+
+// Input retains the explicit download command's existing overwrite behavior.
 func Input(year, day int, session string, path string) error {
+	return InputWithOverwrite(year, day, session, path, true)
+}
+
+func InputWithOverwrite(year, day int, session string, path string, overwrite bool) error {
 	url := fmt.Sprintf("https://adventofcode.com/%d/day/%d/input", year, day)
 
-	destPath := filepath.Join(path, "inputs", fmt.Sprintf("day%02d.txt", day))
+	destPath := InputPath(path, day)
+	if !overwrite {
+		if _, err := os.Lstat(destPath); err == nil {
+			return &os.PathError{Op: "download", Path: destPath, Err: os.ErrExist}
+		} else if !os.IsNotExist(err) {
+			return err
+		}
+	}
 	fmt.Println(destPath)
 	client := &http.Client{}
 	req, _ := http.NewRequest("GET", url, nil)
@@ -44,15 +60,25 @@ func Input(year, day int, session string, path string) error {
 		return err
 	}
 
-	file, err := os.Create(destPath)
+	flags := os.O_WRONLY | os.O_CREATE | os.O_EXCL
+	if overwrite {
+		flags = os.O_WRONLY | os.O_CREATE | os.O_TRUNC
+	}
+	file, err := os.OpenFile(destPath, flags, 0644)
 	if err != nil {
 		return err
 	}
 
-	defer func(file *os.File) {
-		_ = file.Close()
-	}(file)
-
 	_, err = io.Copy(file, resp.Body)
-	return err
+	closeErr := file.Close()
+	if err != nil {
+		if !overwrite {
+			_ = os.Remove(destPath)
+		}
+		return err
+	}
+	if closeErr != nil && !overwrite {
+		_ = os.Remove(destPath)
+	}
+	return closeErr
 }
