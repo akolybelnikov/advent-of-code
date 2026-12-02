@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"sort"
 	"strings"
 )
 
@@ -25,7 +26,7 @@ func main() {
 
 // part one
 func part1(input string) int {
-	instr := mapInstruction(input)
+	instr := mapInstructions1(input)
 	var res, cur int
 	for _, v := range instr {
 		if v == cur {
@@ -42,13 +43,38 @@ func part1(input string) int {
 }
 
 // part two
-func part2(_ string) int {
-	// instr := mapInstruction(input)
-	// fmt.Println(instr)
-	return 0
+func part2(input string) int {
+	instr := mapInstructions2(input)
+	keys := make([]int, 0, len(instr))
+	for k := range instr {
+		keys = append(keys, k)
+	}
+	sort.Sort(sort.Reverse(sort.IntSlice(keys)))
+
+	var res, cur int
+
+	// If instructions have 'r', we need to make the adjustments because the slice is sorted in reverse order
+	if n, ok := instr[0]; ok {
+		res += n * 6
+		keys = keys[:len(keys)-1]
+	}
+
+	for _, k := range keys {
+		if cur == 0 {
+			res += keys[0]
+			cur = keys[0]
+		} else {
+			res += 6 - cur + k
+			cur = k
+		}
+		
+		res += (instr[k]-1) * 6
+	}
+
+	return res
 }
 
-func mapInstruction(inst string) []int {
+func mapInstructions1(inst string) []int {
 	res := make([]int, 0, len(inst))
 	for _, ch := range inst {
 		switch ch {
@@ -64,6 +90,29 @@ func mapInstruction(inst string) []int {
 			res = append(res, 4)
 		case 'v':
 			res = append(res, 5)
+		default:
+		}
+	}
+
+	return res
+}
+
+func mapInstructions2(inst string) map[int]int {
+	res := make(map[int]int, len(inst))
+	for _, ch := range inst {
+		switch ch {
+		case 'r':
+			res[0]++
+		case 'o':
+			res[1]++
+		case 'y':
+			res[2]++
+		case 'g':
+			res[3]++
+		case 'b':
+			res[4]++
+		case 'v':
+			res[5]++
 		default:
 		}
 	}

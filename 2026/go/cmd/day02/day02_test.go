@@ -25,7 +25,7 @@ func TestSolution(t *testing.T) {
 	})
 
 	t.Run("part 2", func(t *testing.T) {
-		expected := 0
+		expected := 5467
 		actual := part2(string(input))
 
 		assertions.Equal(expected, actual)
@@ -63,7 +63,43 @@ func Test_Part1(t *testing.T) {
 	}
 }
 
-func Test_mapInstruction(t *testing.T) {
+func Test_Part2(t *testing.T) {
+	tests := []struct {
+		name  string
+		instr string
+		want  int
+	}{
+		{
+			name:  "program 1",
+			instr: "rybryb",
+			want:  32,
+		},
+		{
+			name:  "program 2",
+			instr: "vrvbvg",
+			want:  33,
+		},
+		{
+			name:  "program 3",
+			instr: "groovyyoyo",
+			want:  55,
+		},
+		{
+			name:  "program 4",
+			instr: "roygbvroygbvroygbv",
+			want:  103,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := part2(tt.instr)
+			assert.Equalf(t, tt.want, got, "in test %s", tt.name)
+		})
+	}
+}
+
+func Test_mapInstructions1(t *testing.T) {
 	tests := []struct {
 		name string
 		inst string
@@ -84,7 +120,42 @@ func Test_mapInstruction(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := mapInstruction(tt.inst)
+			got := mapInstructions1(tt.inst)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}
+
+func Test_mapInstructions2(t *testing.T) {
+	tests := []struct {
+		name string
+		inst string
+		want map[int]int
+	}{
+		{
+			name: "program 1",
+			inst: "rybryb",
+			want: map[int]int{0: 2, 2: 2, 4: 2},
+		},
+		{
+			name: "program 2",
+			inst: "vrvbvg",
+			want: map[int]int{0: 1, 3: 1, 4: 1, 5: 3},
+		},
+		{
+			name: "program 3",
+			inst: "groovyyoyo",
+			want: map[int]int{0: 1, 1: 4, 2: 3, 3: 1, 5: 1},
+		},
+		{
+			name: "program 4",
+			inst: "roygbvroygbvroygbv",
+			want: map[int]int{0: 3, 1: 3, 2: 3, 3: 3, 4: 3, 5: 3},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := mapInstructions2(tt.inst)
 			assert.Equal(t, tt.want, got)
 		})
 	}
