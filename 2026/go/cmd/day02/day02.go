@@ -26,19 +26,30 @@ func main() {
 // part one
 func part1(input string) int {
 	instr := mapInstruction(input)
-	fmt.Println(instr)
-	return 0
+	var res, cur int
+	for _, v := range instr {
+		if v == cur {
+			res += 6
+		} else if v > cur {
+			res += v - cur
+		} else {
+			res += 6 - cur + v
+		}
+		cur = v
+	}
+
+	return res
 }
 
 // part two
-func part2(input string) int {
-	instr := mapInstruction(input)
-	fmt.Println(instr)
+func part2(_ string) int {
+	// instr := mapInstruction(input)
+	// fmt.Println(instr)
 	return 0
 }
 
-func mapInstruction(inst string) []uint8 {
-	res := make([]uint8, 0, len(inst))
+func mapInstruction(inst string) []int {
+	res := make([]int, 0, len(inst))
 	for _, ch := range inst {
 		switch ch {
 		case 'r':
