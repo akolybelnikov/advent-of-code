@@ -22,8 +22,8 @@ func ParseLines(data string) ([]string, error) {
 	scanner := bufio.NewScanner(strings.NewReader(data))
 	for scanner.Scan() {
 		line := scanner.Text()
+		line = strings.Trim(line, " \n\r\t ")
 		if line != "" {
-			line = strings.Trim(line, " \n\r\t ")
 			lines = append(lines, line)
 		}
 	}
