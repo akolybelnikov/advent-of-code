@@ -115,7 +115,8 @@ func Test_part1(t *testing.T) {
 	}{
 		{
 			name: "2 squares - 1",
-			input: `#..#
+			input: `
+			#..#
 			.##.
 			.##.
 			#..#
