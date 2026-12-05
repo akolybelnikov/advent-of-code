@@ -29,7 +29,7 @@ func TestSolution(t *testing.T) {
 	})
 
 	t.Run("part 2", func(t *testing.T) {
-		expected := 0
+		expected := 40914088
 		actual := part2(input)
 
 		assertions.Equal(actual, expected)
