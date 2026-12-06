@@ -72,7 +72,6 @@ func part1(input string) int {
 		fmt.Println(err)
 		return 0
 	}
-	fmt.Println(buttons)
 	instructions := getButtonCombinations(buttons)
 	results := make(map[int]struct{})
 	for _, instruction := range instructions {
@@ -96,8 +95,43 @@ func part1(input string) int {
 
 // part two
 func part2(input string) int {
-	fmt.Println(input)
-	return 0
+	buttons, err := parseButtons(input)
+	if err != nil {
+		fmt.Println(err)
+		return 0
+	}
+
+	var visited [10000]bool
+	visited[0] = true
+
+	queue := []int{0}
+	sum := 0
+
+	for head := 0; head < len(queue); head++ {
+		current := queue[head]
+
+		for _, btn := range buttons {
+			next := btn.apply(current)
+
+			// A button that exceeds four digits does nothing.
+			// current is already visited, so skip this press.
+			if next > 9999 {
+				continue
+			}
+
+			// Another sequence may have already reached this number.
+			if visited[next] {
+				continue
+			}
+
+			// Record the discovery and examine its buttons later.
+			visited[next] = true
+			queue = append(queue, next)
+			sum += next
+		}
+	}
+
+	return sum
 }
 
 func parseButtons(input string) ([]button, error) {
