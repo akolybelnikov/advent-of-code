@@ -1,48 +1,42 @@
 package main
 
 import (
+	"fmt"
+	"os"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 )
 
 func TestSolution(t *testing.T) {
-	assertions := assert.New(t)
-	t.Run("part 1", func(t *testing.T) {
-		expected := "mhsvkpmhfdvksdpm"
-		actual := part1(seed, start, end)
+	data, err := os.ReadFile("../../inputs/day08.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
 
-		assertions.Equal(expected, actual)
+	var inputSeed string
+	var inputStart, passwordLength int
+	if _, err := fmt.Sscanf(string(data), "Seed: %s\nPassword start: %d\nPassword length: %d", &inputSeed, &inputStart, &passwordLength); err != nil {
+		t.Fatal(err)
+	}
+
+	t.Run("part 1", func(t *testing.T) {
+		got := part1(inputSeed, inputStart, inputStart+passwordLength)
+		assert.Equal(t, "mhsvkpmhfdvksdpm", got)
 	})
 
 	t.Run("part 2", func(t *testing.T) {
-		expected := 0
-		actual := part2()
-
-		assertions.Equal(actual, expected)
+		got := part2(inputSeed, int64(inputStart)+100000000000000, passwordLength)
+		assert.Equal(t, "vkpmshfdvkppdshf", got)
 	})
 }
 
-func Test_part1(t *testing.T) {
-	tests := []struct {
-		name  string
-		seed  string
-		start int
-		end   int
-		want  string
-	}{
-		{
-			name:  "example input part 1",
-			seed:  "abcde",
-			start: 60,
-			end:   68,
-			want:  "dceacbed",
-		},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := part1(tt.seed, tt.start, tt.end)
-			assert.Equalf(t, tt.want, got, "wanted %, but got %", tt.want, got)
-		})
-	}
+func TestPart1(t *testing.T) {
+	got := part1("abcde", 60, 68)
+	assert.Equal(t, "dceacbed", got)
+}
+
+func TestPart2(t *testing.T) {
+	got := part2("abcde", 100000000000060, 8)
+	assert.Equal(t, "edebcaac", got)
 }
