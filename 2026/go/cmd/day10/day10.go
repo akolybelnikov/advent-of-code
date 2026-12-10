@@ -123,8 +123,15 @@ func distances(grid []string, start point) [][]int {
 	return dist
 }
 
-// part two
-func part2(input string) int {
-	fmt.Println(input)
-	return 0
+// part2 multiplies the shortest broadcast sequence lengths for all regions.
+func part2(input string) int64 {
+	input = strings.TrimSpace(strings.ReplaceAll(input, "\r\n", "\n"))
+	if input == "" {
+		return 0
+	}
+	product := int64(1)
+	for _, region := range strings.Split(input, "\n\n") {
+		product *= int64(minBroadcasts(strings.Split(region, "\n")))
+	}
+	return product
 }
