@@ -31,7 +31,7 @@ func part1(input string) int64 {
 		return 0
 	}
 	product := int64(1)
-	for _, region := range strings.Split(input, "\n\n") {
+	for region := range strings.SplitSeq(input, "\n\n") {
 		product *= int64(minInstructions(strings.Split(region, "\n")))
 	}
 	return product
@@ -130,7 +130,7 @@ func part2(input string) int64 {
 		return 0
 	}
 	product := int64(1)
-	for _, region := range strings.Split(input, "\n\n") {
+	for region := range strings.SplitSeq(input, "\n\n") {
 		product *= int64(minBroadcasts(strings.Split(region, "\n")))
 	}
 	return product
